@@ -1,0 +1,153 @@
+/* Shared illustrations and frames. Fusion Pixel Font 12px, subset of v2026.11.10.
+   https://github.com/TakWolf/fusion-pixel-font — see assets/pixel-OFL.txt */
+@font-face {
+  font-family: Valley;
+  src: url(assets/pixel.woff2) format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #303f38;
+  --muted: #637164;
+  --green: #216441;
+  --line: #d5dbc9;
+  --mint: #def2ce;
+  --cream: #fffef5;
+  --edge: #303f38;
+  --sky: #a4dcfa;
+  --view: url(assets/valley.png);
+  --grid: #86ac831c;
+  --base: #eef6e8;
+  --lift: drop-shadow(0 4px 0 #5c735442);
+  --pixel: Valley, "Microsoft YaHei", sans-serif;
+}
+[data-scene="sunset"] {
+  --view: url(assets/sunset.png);
+  --sky: #e6a7a4;
+  --base: #fff0da;
+  --grid: #c3835126;
+}
+[data-scene="night"] {
+  --view: url(assets/night.png);
+  --sky: #303969;
+  --base: #263354;
+  --grid: #98aed116;
+  --lift: drop-shadow(0 4px 0 #0c182e80);
+}
+body.station, .pixel-mode body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--base);
+  background-image: linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+}
+.scene, .panel, dialog, .pixel-mode .grid > section {
+  border: 9px solid transparent;
+  border-image: url(assets/frame.svg) 9 stretch;
+  filter: var(--lift);
+  background: var(--cream);
+  background-clip: padding-box;
+  position: relative;
+}
+.panel::before, dialog::before, .pixel-mode .grid > section::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background: var(--cream);
+  z-index: -1;
+  clip-path: polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px);
+}
+.scene {
+  margin: 24px 0;
+  isolation: isolate;
+  height: clamp(216px,19vw,244px);
+  padding: clamp(11px,1.3vw,18px) 3.6%;
+  color: #193742;
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px;
+  clip-path: polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px);
+  background: var(--sky) var(--view) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.scene h1, .pixel-mode header h1 {
+  font: 400 clamp(34px,3.6vw,48px)/1.15 var(--pixel);
+  text-shadow: 0 3px #fffef0;
+  margin: 9px 0 7px;
+  letter-spacing: 1px;
+  -webkit-text-stroke: 1px;
+}
+.scene time, .pixel-mode header time {
+  font: 400 19px/1.2 var(--pixel);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  letter-spacing: .6px;
+  color: inherit;
+}
+.scene p { font-size: 15px; font-weight: 500; letter-spacing: .6px; text-shadow: 0 1px 2px #ffffffb0; margin: 0; }
+[data-scene=sunset] .scene { color: #4a2d38; }
+[data-scene=night] .scene { color: #fff6cd; }
+[data-scene=night] .scene h1, [data-scene=night] .scene p { text-shadow: 0 3px #162440; }
+#scene {
+  position: absolute;
+  top: 10px; right: 12px;
+  color: var(--ink);
+  font: 500 13px/1.4 system-ui, sans-serif;
+  border: 2px solid var(--edge);
+  box-shadow: 0 2px var(--edge);
+  padding: 4px 6px; border-radius: 5px;
+  cursor: pointer;
+  background: #fffef1ed;
+}
+.sprite, [data-sprite], .scene time::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: var(--size,24px); height: var(--size,24px);
+  background: url(assets/tools.png) calc(var(--i) * -1 * var(--size,24px)) center / auto 100% no-repeat;
+  image-rendering: pixelated;
+}
+.scene time::before { --i: 10; --size: 26px; }
+[data-scene=night] .scene time::before { --i: 11; }
+[data-scene=sunset] .scene time::before { --i: 12; }
+[data-sprite=home] { --i: 0; }
+[data-sprite=book] { --i: 1; }
+[data-sprite=list] { --i: 2; }
+[data-sprite=bell] { --i: 3; }
+[data-sprite=edit] { --i: 5; }
+[data-sprite=calendar] { --i: 6; }
+[data-sprite=clock] { --i: 7; }
+[data-sprite=save] { --i: 8; }
+[data-sprite=lock] { --i: 9; }
+[data-sprite=plant] { --i: 13; }
+[data-sprite=heart] { --i: 14; }
+@media(max-width:1050px) {
+  .scene::before { background-size: cover; background-position: 72% center; }
+  .scene p { font-size: 14px; }
+}
+@media(max-width:850px) {
+  .scene { height: 195px; margin: 16px 0 20px; }
+  .scene::before { background-position: 80% center; }
+  .scene p { display: none; }
+  .scene h1, .pixel-mode header h1 { font-size: 32px; }
+  #scene { top: 4px; right: 4px; }
+}
+@media(max-width:580px) {
+  .scene { height: 202px; padding: 8px; }
+  .scene::before {
+    background-image: linear-gradient(var(--sky) 34%, transparent 44%), var(--view);
+    background-size: 100% 100%, auto 66%;
+    background-position: center, 82% bottom;
+  }
+  .scene h1, .pixel-mode header h1 { font-size: clamp(26px,7.4vw,34px); margin-top: 6px; -webkit-text-stroke: .45px; }
+  .scene time, .pixel-mode header time { font-size: 16px; gap: 5px; }
+  .scene time::before { --size: 20px; }
+  #scene { font-size: 12px; padding: 2px; }
+}
+@media(max-width:355px) {
+  .scene time, .pixel-mode header time { font-size: 14px; letter-spacing: 0; }
+}

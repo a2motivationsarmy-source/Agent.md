@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>日常小站 · 生活工作台</title>
   <link rel="icon" href="assets/sprout.png">
+  <link rel="preload" href="assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="pixel.css">
   <link rel="stylesheet" href="life.css">
+  <script src="scenery.js" defer></script>
   <script src="life.js" defer></script>
 </head>
-<body>
+<body class="station">
   <header>
     <div class="wrap top">
       <a class="brand" href="life.html"><img src="assets/sprout.png" alt="">日常小站</a>
@@ -26,7 +29,13 @@
     </div>
   </header>
   <main class="wrap">
-    <section class="hero">
+    <section class="scene">
+      <select id="scene" aria-label="切换像素风景" title="切换像素风景">
+        <option value="auto">随时间</option>
+        <option value="day">白昼</option>
+        <option value="sunset">黄昏</option>
+        <option value="night">夜晚</option>
+      </select>
       <time id="date"></time>
       <h1>今天过得怎么样？</h1>
       <p>哪怕只是一件小事，也值得记下来。</p>
@@ -47,7 +56,7 @@
           </div>
           <form id="entry-form">
             <fieldset>
-              <legend>此刻的心情</legend>
+              <legend><i data-sprite="heart" aria-hidden="true"></i>此刻的心情</legend>
               <div id="moods"></div>
             </fieldset>
             <div class="paper">
@@ -66,12 +75,25 @@
             <h2><i data-icon="book"></i>记录回顾</h2>
             <button class="subtle" id="export"><i data-icon="download"></i>导出日记</button>
           </div>
+          <div class="year" id="year-panel">
+            <div class="row">
+              <h3>年度心情</h3>
+              <div class="months">
+                <button id="past-year" aria-label="上一年"><i data-icon="left"></i></button>
+                <span id="year-label"></span>
+                <button id="next-year" aria-label="下一年"><i data-icon="right"></i></button>
+              </div>
+            </div>
+            <div class="scroll"><div id="pixels"></div></div>
+            <div id="legend"></div>
+          </div>
           <input id="query" type="search" placeholder="搜索日期、心情或内容" aria-label="搜索记录">
           <div id="results"></div>
+          <button id="more" class="subtle" hidden>查看更多记录</button>
         </section>
         <section class="panel" id="recent">
           <div class="row">
-            <h2><i data-icon="history"></i>最近记录</h2>
+            <h2><i data-icon="book"></i>最近记录</h2>
             <button id="all" class="subtle">查看全部<i data-icon="right"></i></button>
           </div>
           <div id="entries"></div>
@@ -89,8 +111,8 @@
           </div>
           <div id="days"></div>
           <div class="row stats">
-            <span><b></b>本月已记录 <strong id="total"></strong> 天</span>
-            <button id="today" class="subtle">今天</button>
+            <span><i data-sprite="plant" aria-hidden="true"></i>本月已记录 <strong id="total"></strong> 天</span>
+            <button id="today" class="subtle">回到今天</button>
           </div>
         </section>
         <section class="panel planner">

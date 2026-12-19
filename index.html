@@ -224,10 +224,23 @@
       #tasks:empty { margin-top: 0; }
     }
   </style>
+  <link rel="stylesheet" href="pixel.css">
+  <link rel="stylesheet" href="planner.css">
+  <script src="scenery.js" defer></script>
 </head>
 <body>
   <main>
+    <div class="planner-nav">
+      <a href="life.html"><img src="assets/sprout.png" alt="">日常小站</a>
+      <button type="button" id="skin">切换主题</button>
+    </div>
     <header>
+      <select id="scene" aria-label="切换像素风景" title="切换像素风景">
+        <option value="auto">随时间</option>
+        <option value="day">白昼</option>
+        <option value="sunset">黄昏</option>
+        <option value="night">夜晚</option>
+      </select>
       <time id="date"></time>
       <h1>个人规划工作台</h1>
       <div class="background-controls">
@@ -238,7 +251,7 @@
     </header>
     <div class="grid">
       <section id="today-events" aria-labelledby="focus">
-        <h2 id="focus">今日事件</h2>
+        <h2 id="focus"><i data-sprite="list" aria-hidden="true"></i>今日事件</h2>
         <p id="progress" aria-live="polite"></p>
         <p id="task-startup" role="status">任务功能尚未启动。如果这行提示一直存在，请下载 HTML 并在支持 JavaScript 的浏览器中打开。</p>
         <form id="task-form" novalidate>
@@ -300,7 +313,7 @@
         </details>
       </section>
       <section aria-labelledby="review">
-        <h2 id="review">今日复盘</h2>
+        <h2 id="review"><i data-sprite="edit" aria-hidden="true"></i>今日复盘</h2>
         <form id="review-form">
           <label for="reflection">今天推进了什么？明天的第一步是什么？</label>
           <textarea id="reflection" rows="6"></textarea>
@@ -312,6 +325,20 @@
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
+    function setSkin(pixel) {
+      document.documentElement.classList.toggle('pixel-mode', pixel);
+      document.querySelector('header').classList.toggle('scene', pixel);
+      $('skin').textContent = pixel ? '切换鱼娘主题' : '切换像素主题';
+      $('scene').hidden = !pixel;
+    }
+    let usePixels = true;
+    try { usePixels = localStorage.getItem('planning-workbench:theme') !== 'fish'; } catch {}
+    setSkin(usePixels);
+    $('skin').onclick = () => {
+      usePixels = !usePixels;
+      setSkin(usePixels);
+      try { localStorage.setItem('planning-workbench:theme', usePixels ? 'pixel' : 'fish'); } catch {}
+    };
     const day = new Date();
     const dateParts = [day.getFullYear(), day.getMonth() + 1, day.getDate()];
     const dayId = dateParts.map((part) => String(part).padStart(2, '0')).join('-');

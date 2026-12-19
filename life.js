@@ -1,25 +1,21 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const paths = {
-  home: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
-  book: 'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5Q16 3 12 6v15',
-  list: 'M3 6l2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M4 20h3m5 0h9',
   arrow: 'M5 19 19 5M7 5h12v12',
-  bell: 'M18 9a6 6 0 1 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 21q2 2 4 0',
   down: 'm6 9 6 6 6-6', left: 'm15 6-6 6 6 6', right: 'm9 6 6 6-6 6',
-  edit: 'M13 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-7M17 4l3 3M10 11l8-8a2.12 2.12 0 0 1 3 3l-8 8-4 1Z',
-  calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M8 14h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2',
   link: 'M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 1 0 7 7l2-2',
-  save: 'M4 3h13l4 4v12q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M8 3v6h8V3M7 21v-8h10v8',
-  history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2',
-  lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
   close: 'm6 6 12 12M18 6 6 18', download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   trash: 'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7',
-  check: 'm4 12 5 5L20 6', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 5v5l3 2',
+  check: 'm4 12 5 5L20 6',
 };
 
 function icon(name) {
   const el = document.createElement('i');
+  if (!paths[name]) {
+    el.dataset.sprite = name;
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }
   el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="' + paths[name] + '"/></svg>';
   el.dataset.icon = name;
   return el;
@@ -85,6 +81,7 @@ function setMood(index) {
 moods.forEach((label, i) => {
   const button = make('button');
   button.type = 'button';
+  button.dataset.mood = i;
   button.append(face(i), label);
   button.onclick = () => {
     setMood(mood === i ? null : i);
@@ -192,7 +189,13 @@ function renderCalendar() {
     const date = new Date(year,m,n);
     const id = dayKey(date);
     const button = make('button', String(date.getDate()));
-    const recorded = Boolean(read(entryKey(id)));
+    const entry = read(entryKey(id));
+    const recorded = Boolean(entry);
+    if (moods[entry?.mood]) {
+      button.dataset.mood = entry.mood;
+      button.title = id + ' · ' + moods[entry.mood];
+      button.setAttribute('aria-description', moods[entry.mood]);
+    }
     if (recorded) button.classList.add('recorded');
     if (date.getMonth() !== m) button.classList.add('other');
     else if (recorded) total++;
@@ -221,16 +224,53 @@ function entries() {
     return [];
   }
 }
-function renderEntries() {
+let year = new Date().getFullYear();
+for (const [index,label] of [...moods,'仅文字'].entries()) {
+  const key = make('span', label);
+  key.dataset.mood = index;
+  $('legend').append(key);
+}
+function renderYear(all) {
+  const records = new Map(all.map(e => [e.id,e]));
+  $('year-label').textContent = year + '年';
+  $('next-year').disabled = year >= Number(today.slice(0,4));
+  const grid = $('pixels');
+  grid.replaceChildren();
+  for (let m = 0; m < 12; m++) {
+    grid.append(make('small', (m+1) + '月'));
+    const last = new Date(year,m+1,0).getDate();
+    for (let d = 1; d <= 31; d++) {
+      const id = [year,pad(m+1),pad(d)].join('-');
+      const record = records.get(id);
+      const cell = make(record ? 'button' : 'span');
+      if (d > last) cell.className = 'gap';
+      else if (record) {
+        cell.dataset.mood = record.mood ?? 5;
+        cell.title = id + ' · ' + (moods[record.mood] || '仅文字');
+        cell.setAttribute('aria-label',cell.title);
+        cell.onclick = () => openDay(id,true);
+      } else cell.title = id;
+      grid.append(cell);
+    }
+  }
+}
+$('past-year').onclick = () => { year--; renderYear(entries()); };
+$('next-year').onclick = () => { year++; renderYear(entries()); };
+
+function renderEntries(limit = 12) {
   const recent = $('history').hidden;
   const el = recent ? $('entries') : $('results');
   const query = recent ? '' : $('query').value.trim().toLowerCase();
   const all = entries();
+  if (!recent && !query) renderYear(all);
+  $('year-panel').hidden = Boolean(query);
   const filtered = recent ? all.slice(0,3) : all.filter(({id,text,mood}) =>
     [id,text,moods[mood]].join(' ').toLowerCase().includes(query));
   $('export').disabled = !all.length;
   el.replaceChildren();
-  for (const {id,text,mood} of filtered) {
+  $('more').hidden = filtered.length <= limit;
+  $('more').onclick = () => renderEntries(limit + 12);
+  for (const {id,text,mood} of filtered.slice(0,limit)) {
     const button = make('button', '', 'item');
     const content = make('span');
     const label = [dateLabel(id), moods[mood]].filter(Boolean).join(' · ');
@@ -246,14 +286,17 @@ function showHistory(show) {
   $('history').hidden = !show;
   $(show ? 'home' : 'archive').removeAttribute('aria-current');
   $(show ? 'archive' : 'home').setAttribute('aria-current','page');
-  if (show) $('query').value = '';
+  if (show) {
+    $('query').value = '';
+    year = Number(selected.slice(0,4));
+  }
   renderEntries();
 }
 $('archive').onclick = $('all').onclick = () => {
   showHistory(true);
   $('history').scrollIntoView({block:'nearest'});
 };
-$('query').oninput = renderEntries;
+$('query').oninput = () => renderEntries();
 function download(name, content, type) {
   const a = make('a');
   a.href = URL.createObjectURL(new Blob([content],{type}));
@@ -380,7 +423,7 @@ function refresh() {
       renderCalendar();
     }
   }
-  $('date').replaceChildren(icon('calendar'),dateLabel(today));
+  $('date').replaceChildren(dateLabel(today).replace('星期', '  星期'));
   $('date').dateTime = today;
   renderPlan();
   checkReminder();
