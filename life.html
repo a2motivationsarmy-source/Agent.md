@@ -3,33 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>日常小站 · 生活工作台</title>
+  <title>日常小站 · 橘猫冒险</title>
   <link rel="icon" href="assets/sprout.png">
   <link rel="preload" href="assets/pixel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pixel.css">
   <link rel="stylesheet" href="life.css">
   <script src="scenery.js" defer></script>
+  <link rel="stylesheet" href="adventure.css">
   <script src="life.js" defer></script>
+  <script src="battle.js" defer></script>
+  <script src="adventure.js" defer></script>
 </head>
 <body class="station">
   <header>
     <div class="wrap top">
       <a class="brand" href="life.html"><img src="assets/sprout.png" alt="">日常小站</a>
       <nav aria-label="主导航">
-        <button id="home" aria-current="page"><i data-icon="home"></i>生活工作台</button>
-        <button id="archive"><i data-icon="book"></i>记录回顾</button>
-        <a href="index.html"><i data-icon="list"></i>个人规划<i data-icon="arrow"></i></a>
+        <button id="play" aria-current="page"><img src="assets/blade.png" alt="">冒险</button>
+        <button id="home"><i data-icon="edit"></i>日记</button>
+        <button id="archive"><i data-icon="book"></i>回顾</button>
+        <a href="index.html"><i data-icon="list"></i>规划</a>
       </nav>
       <div class="tools">
+        <button id="shop" title="冒险商店"><img src="assets/coin.png" alt=""><span id="gold">0</span> 商店</button>
         <button id="settings" aria-label="设置每日提醒" title="设置每日提醒">
           <i data-icon="bell"></i><span id="clock"></span><i data-icon="down"></i>
         </button>
-        <img class="cat" src="assets/cat.png" alt="">
+
       </div>
     </div>
   </header>
   <main class="wrap">
-    <section class="scene">
+    <section class="scene" hidden>
       <select id="scene" aria-label="切换像素风景" title="切换像素风景">
         <option value="auto">随时间</option>
         <option value="day">白昼</option>
@@ -46,6 +51,54 @@
       <i data-icon="bell"></i>到记录生活的时间啦，今天有什么想留下的？
       <button id="write">去记录</button><button id="dismiss" aria-label="今天不再提醒"><i data-icon="close"></i></button>
     </div>
+    <section class="panel" id="adventure" aria-label="橘猫冒险">
+      <div id="field">
+        <canvas id="battle" width="960" height="288" aria-label="橘猫骑士与森林魔物的战斗"></canvas>
+        <div class="fighter hero-hp">
+          <div><b>橘猫骑士</b><small id="xp"></small><span id="hero-level"></span></div>
+          <div class="life-bar"><i data-sprite="heart"></i><meter id="hero-hp" min="0" aria-label="骑士生命"></meter><span id="hero-count"></span></div>
+        </div>
+        <div class="fighter foe-hp">
+          <div><b id="monster"></b><span id="foe-level"></span></div>
+          <div class="life-bar"><i data-sprite="heart"></i><meter id="foe-hp" min="0" aria-label="魔物生命"></meter><span id="foe-count"></span></div>
+        </div>
+        <h1 id="stage"></h1>
+        <div class="battle-tools">
+          <button id="sound" aria-label="战斗音效" aria-pressed="false" title="音效">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M2 9h4l6-5v16l-6-5H2z"/>
+              <path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" stroke-width="2" fill="none"/>
+              <path id="mute" d="m15 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+          <button id="help" aria-label="战斗玩法" title="玩法">?</button>
+        </div>
+        <div id="outcome" hidden>
+          <h2 id="verdict"></h2>
+          <p id="loot"></p>
+          <div id="treasure" hidden>
+            <p>选择一件永久宝物，进入下一章</p>
+            <div class="row">
+              <button id="ruby" class="primary"><img src="assets/blade.png" alt="">攻击 +2</button>
+              <button id="jade" class="primary"><img src="assets/shield.png" alt="">生命 +10</button>
+            </div>
+          </div>
+          <button class="primary" id="continue"></button>
+        </div>
+      </div>
+      <div id="controls">
+        <div class="forecast" aria-live="polite">
+          <b id="intent"></b>
+          <span id="combat-note"></span>
+        </div>
+        <div class="moves">
+          <button id="attack" aria-keyshortcuts="1"><img src="assets/blade.png" alt=""><span>斩击<small id="attack-power"></small></span></button>
+          <button id="guard" aria-keyshortcuts="2"><img src="assets/shield.png" alt=""><span>格挡<small>减伤反击</small></span></button>
+          <button id="special" aria-keyshortcuts="3"><img src="assets/burst.png" alt=""><span>星落斩<small id="energy"></small></span></button>
+          <button id="heal" aria-keyshortcuts="4"><img src="assets/flask.png" alt=""><span>药水<small id="potions"></small></span></button>
+        </div>
+      </div>
+      <div id="game-warning" role="status" hidden></div>
+    </section>
     <div class="layout">
       <div class="column">
         <section class="panel" id="journal">
@@ -100,6 +153,17 @@
         </section>
       </div>
       <aside class="column">
+        <section class="panel" id="quests">
+          <div class="row">
+            <h2><i data-sprite="list"></i>每日委托</h2><span id="progress-label"></span>
+          </div>
+          <div id="quest-list">
+            <button id="write-quest"><i data-sprite="edit"></i>记录今天的生活<span></span></button>
+            <a href="index.html#today-events"><i data-sprite="plant"></i>完成一件计划<span></span></a>
+            <a href="index.html#review"><i data-sprite="book"></i>保存今日复盘<span></span></a>
+          </div>
+          <p id="quest-status" role="status"></p>
+        </section>
         <section class="panel calendar">
           <div class="row">
             <h2><i data-icon="calendar"></i>记录日历</h2>
@@ -128,6 +192,23 @@
     <footer><i data-icon="lock"></i>记录仅保存在当前浏览器中，清除网站数据前请先导出。</footer>
   </main>
 
+  <dialog id="guide">
+    <div class="row"><h2><img src="assets/blade.png" alt="">冒险指南</h2><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p>每回合你先出招，魔物随后反击。留意它的攻击预告，遇到重击时格挡，可以完全挡下并反击。</p>
+    <p>斩击和格挡各攒 1 点能量。攒满 3 点，星落斩就能造成三倍伤害并打断敌人的攻击。药水回复 30 点生命，喝药也占一回合。</p>
+    <p>每关胜利都能获得金币和经验，每 60 点经验升一级。每三关挑战一次岩冠王。落败后可以满血重试，不会扣除金币或经验。</p>
+    <p>每天完成三项委托可分别获得奖励。进度保存在当前浏览器。也可以用键盘 1 至 4 依次选择招式。</p>
+  </dialog>
+  <dialog id="storefront">
+    <div class="row"><h2><img src="assets/coin.png" alt="">冒险商店</h2><button data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p id="wallet"></p>
+    <div class="goods">
+      <button id="buy-blade"><img src="assets/blade.png" alt=""><span>磨砺长剑<small>永久提高 2 点攻击</small></span><b></b></button>
+      <button id="buy-shield"><img src="assets/shield.png" alt=""><span>加固护甲<small>永久提高 10 点生命上限</small></span><b></b></button>
+      <button id="buy-potion"><img src="assets/flask.png" alt=""><span>补给药水<small>获得 1 瓶药水</small></span><b></b></button>
+    </div>
+    <p id="purchase" role="status"></p>
+  </dialog>
   <dialog id="plan-dialog">
     <div class="row">
       <h2><i data-icon="link"></i>关联规划</h2>
@@ -136,7 +217,7 @@
     <p id="plan-date"></p>
     <div id="choices"></div>
     <div class="row">
-      <a class="subtle" href="index.html">打开个人规划<i data-icon="arrow"></i></a>
+      <a class="subtle" href="index.html">打开规划</a>
       <button id="insert" class="primary">写入日记</button>
     </div>
   </dialog>

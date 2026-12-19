@@ -1,6 +1,9 @@
 .planner-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
 .planner-nav a { color: #fffef1; text-decoration: none; font: 26px var(--pixel); display: flex; gap: 8px; align-items: center; }
 .planner-nav img { width: 40px; image-rendering: pixelated; }
+.quest-link { color: #805317; display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 0 0 14px; text-decoration: none; }
+.quest-link:hover { text-decoration: underline; }
+.quest-link img { width: 19px; image-rendering: pixelated; }
 #skin { font-size: 14px; }
 html:not(.pixel-mode) h2 i { display: none; }
 .pixel-mode body::before, .pixel-mode body::after, .pixel-mode #background-motion { display: none; }

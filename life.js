@@ -161,6 +161,7 @@ $('entry-form').onsubmit = event => {
   warn('');
   $('erase').hidden = false;
   status('已保存');
+  window.dispatchEvent(new Event('journal-saved'));
   renderCalendar();
   renderEntries();
   checkReminder();
@@ -172,7 +173,7 @@ $('erase').onclick = () => {
     checkReminder();
   }
 };
-$('back').onclick = $('today').onclick = $('home').onclick = () => openDay(today);
+$('back').onclick = $('today').onclick = () => openDay(today);
 
 function renderCalendar() {
   const year = month.getFullYear(), m = month.getMonth();
@@ -281,11 +282,32 @@ function renderEntries(limit = 12) {
   }
   if (!filtered.length) el.append(make('p',query ? '没有匹配的记录。' : '还没有记录，写下今天的第一笔吧。','empty'));
 }
+let currentView = 'play';
+function switchView(view) {
+  currentView = view;
+  for (const id of ['home','archive','play']) {
+    if (id === view) $(id).setAttribute('aria-current','page');
+    else $(id).removeAttribute('aria-current');
+  }
+  $('adventure').hidden = $('quests').hidden = view !== 'play';
+  document.querySelector('.scene').hidden = view === 'play';
+}
+$('play').onclick = () => {
+  switchView('play');
+  showHistory(false);
+  window.scrollTo(0,0);
+};
+$('home').onclick = () => {
+  switchView('home');
+  openDay(today);
+  window.scrollTo(0,0);
+};
+$('write-quest').onclick = () => openDay(today,true);
+
 function showHistory(show) {
   $('journal').hidden = $('recent').hidden = show;
   $('history').hidden = !show;
-  $(show ? 'home' : 'archive').removeAttribute('aria-current');
-  $(show ? 'archive' : 'home').setAttribute('aria-current','page');
+  switchView(show ? 'archive' : currentView === 'play' ? 'play' : 'home');
   if (show) {
     $('query').value = '';
     year = Number(selected.slice(0,4));
