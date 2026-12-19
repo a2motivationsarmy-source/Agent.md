@@ -9,7 +9,7 @@
   ];
   const fresh = () => ({
     stage:0, turn:0, hp:60, enemy:60, energy:0, xp:0, gold:0,
-    sword:0, armor:0, rubies:0, jades:0, potions:2, claims:{}, sound:false
+    sword:0, armor:0, rubies:0, jades:0, potions:2, claims:{}, stamps:{}, sound:false
   });
   let game = fresh();
   let busy = false;
@@ -258,14 +258,38 @@
       sound([659,988]);
     };
   }
+  // The atlas only writes dated stamps. Keep each award in the same save as
+  // its claim flag, independently of the three daily journal quests.
+  const destinations = ['horn','lofoten','fuji','canyon','everest','bora','quito','kili','milford'];
+  function travelRewards() {
+    let count = 0, bonus = 0;
+    try {
+      for (const id of destinations) {
+        if (!localStorage.getItem('cat-atlas:stamp:'+id)) continue;
+        count++;
+        if (game.stamps[id]) continue;
+        game.stamps[id] = true;
+        bonus += 10;
+      }
+    } catch { warning(); return; }
+    $('atlas-count').textContent=count+' / '+destinations.length;
+    if (bonus) {
+      award(0,bonus);
+      save();
+      $('atlas-status').textContent='旅行奖励已入账，获得 '+bonus+' 金币';
+    } else if (count===destinations.length) {
+      $('atlas-status').textContent='已集齐全部旅行印章';
+    }
+  }
   function sync() {
     load();
     daily();
+    travelRewards();
     if (!busy) render();
   }
   window.addEventListener('journal-saved',sync);
   window.addEventListener('storage',event=>{
-    if (event.key===key || event.key?.startsWith('planning-workbench:') || event.key?.startsWith('life-workbench:entry:')) sync();
+    if (event.key===key || event.key?.startsWith('cat-atlas:stamp:') || event.key?.startsWith('planning-workbench:') || event.key?.startsWith('life-workbench:entry:')) sync();
   });
   window.addEventListener('pageshow',sync);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sync(); });

@@ -101,6 +101,14 @@ nav img, #shop img { width: 23px; }
 #quest-list > :hover { background: #eef2d9; }
 #progress-label { font: 20px var(--pixel); }
 #quest-status { margin-top: 12px; font-size: 13px; color: var(--muted); }
+#world-quest {
+  margin-top: 15px; padding: 10px; justify-content: flex-start; gap: 10px;
+  background: #e0f4ff; border: 2px solid #88b2c7; border-radius: 5px;
+  font-weight: 650; color: #234964;
+}
+#world-quest:hover { background: #c9ecff; border-color: #4284ad; }
+#atlas-status { display: block; font-size: 12px; font-weight: 400; }
+#atlas-count { margin-left: auto; font: 18px var(--pixel); white-space: nowrap; }
 dialog h2 img { width: 28px; }
 .goods { display: grid; margin-top: 16px; gap: 14px; }
 .goods button { padding: 10px; display: flex; gap: 12px; background: #f5ffdf; text-align: left; }
@@ -109,6 +117,7 @@ dialog h2 img { width: 28px; }
 .goods b { margin-left: auto; font-size: 14px; }
 @media(max-width:1050px) {
   nav { gap: 2px; }
+  nav > * { gap: 5px; padding-inline: 5px; }
   #controls { grid-template-columns: 1fr 2.5fr; padding: 12px 6px 11px; gap: 8px; }
   .moves { gap: 8px; }
   .moves img { width: 30px; height: 30px; }
@@ -149,12 +158,14 @@ dialog h2 img { width: 28px; }
   #shop img { width: 19px; }
   #gold { font-size: 16px; }
   .tools { gap: 7px; }
-  nav i { display: none; }
+  nav i[data-icon], nav i[data-sprite] { display: none; }
   nav img { width: 19px; }
-  nav > * { min-width: 21%; }
+  nav > * { min-width: 18%; white-space: nowrap; }
   #quests { padding-inline: 12px; }
 }
 @media(max-width:385px) {
+  nav > * { padding-inline: 2px; gap: 3px; }
+  nav img { width: 16px; }
   #settings [data-icon=down] { display: none; }
   #shop { padding: 5px 4px; }
   .brand { font-size: 19px; }

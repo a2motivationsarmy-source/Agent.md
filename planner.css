@@ -19,6 +19,8 @@ html:not(.pixel-mode) h2 i { display: none; }
   box-shadow: 0 3px var(--edge), inset 0 -3px #25302215, inset 0 3px #ffffff8c;
 }
 .pixel-mode .entry, .pixel-mode #skin, .pixel-mode li button { background: var(--cream); }
+.entry.map-link { gap: 6px; }
+.pixel-mode .map-link { background: #c4ebff; }
 .pixel-mode .entry:hover, .pixel-mode button:hover { background: var(--mint); }
 .pixel-mode .grid { gap: 22px; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
 .pixel-mode .grid > section { border-radius: 0; box-shadow: none; padding: 16px 18px 19px; }
@@ -41,4 +43,10 @@ html:not(.pixel-mode) h2 i { display: none; }
   .pixel-mode li label { min-width: 70px; }
   .pixel-mode #tasks button { padding: 4px 7px; font-size: 13px; }
   .pixel-mode .task-list-header label { margin: 5px 0; }
+}
+@media (max-width:420px) {
+  .pixel-mode .background-controls { gap: 7px; }
+  .pixel-mode .entry { padding: 6px; gap: 4px; }
+  .pixel-mode .entry span { display: none; }
+  .pixel-mode .map-link img { width: 18px; }
 }
