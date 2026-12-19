@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>日常小站 · 生活工作台</title>
+  <link rel="icon" href="assets/sprout.png">
+  <link rel="stylesheet" href="life.css">
+  <script src="life.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="life.html"><img src="assets/sprout.png" alt="">日常小站</a>
+      <nav aria-label="主导航">
+        <button id="home" aria-current="page"><i data-icon="home"></i>生活工作台</button>
+        <button id="archive"><i data-icon="book"></i>记录回顾</button>
+        <a href="index.html"><i data-icon="list"></i>个人规划<i data-icon="arrow"></i></a>
+      </nav>
+      <div class="tools">
+        <button id="settings" aria-label="设置每日提醒" title="设置每日提醒">
+          <i data-icon="bell"></i><span id="clock"></span><i data-icon="down"></i>
+        </button>
+        <img class="cat" src="assets/cat.png" alt="">
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <time id="date"></time>
+      <h1>今天过得怎么样？</h1>
+      <p>哪怕只是一件小事，也值得记下来。</p>
+    </section>
+    <noscript>请启用 JavaScript 后使用生活工作台。</noscript>
+    <div id="notice" role="status" hidden></div>
+    <div id="reminder" hidden>
+      <i data-icon="bell"></i>到记录生活的时间啦，今天有什么想留下的？
+      <button id="write">去记录</button><button id="dismiss" aria-label="今天不再提醒"><i data-icon="close"></i></button>
+    </div>
+    <div class="layout">
+      <div class="column">
+        <section class="panel" id="journal">
+          <div class="row">
+            <h2><i data-icon="edit"></i><span id="entry-title">记录今天</span></h2>
+            <button class="subtle" id="back" hidden>回到今天</button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+          <form id="entry-form">
+            <fieldset>
+              <legend>此刻的心情</legend>
+              <div id="moods"></div>
+            </fieldset>
+            <div class="paper">
+              <textarea id="note" aria-label="生活记录" maxlength="3000" placeholder="写写今天发生的事，或是脑海里闪过的一个念头…"></textarea>
+              <span id="count">0 / 3000</span>
+            </div>
+            <div class="row actions">
+              <button id="attach" type="button"><i data-icon="link"></i>关联规划</button>
+              <button id="erase" type="button" hidden aria-label="删除这天的日记"><i data-icon="trash"></i></button>
+              <button type="submit" class="primary"><i data-icon="save"></i>保存记录</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel" id="history" hidden>
+          <div class="row">
+            <h2><i data-icon="book"></i>记录回顾</h2>
+            <button class="subtle" id="export"><i data-icon="download"></i>导出日记</button>
+          </div>
+          <input id="query" type="search" placeholder="搜索日期、心情或内容" aria-label="搜索记录">
+          <div id="results"></div>
+        </section>
+        <section class="panel" id="recent">
+          <div class="row">
+            <h2><i data-icon="history"></i>最近记录</h2>
+            <button id="all" class="subtle">查看全部<i data-icon="right"></i></button>
+          </div>
+          <div id="entries"></div>
+        </section>
+      </div>
+      <aside class="column">
+        <section class="panel calendar">
+          <div class="row">
+            <h2><i data-icon="calendar"></i>记录日历</h2>
+            <div class="months">
+              <button id="prev" aria-label="上个月"><i data-icon="left"></i></button>
+              <button id="month" title="返回本月"></button>
+              <button id="next" aria-label="下个月"><i data-icon="right"></i></button>
+            </div>
+          </div>
+          <div id="days"></div>
+          <div class="row stats">
+            <span><b></b>本月已记录 <strong id="total"></strong> 天</span>
+            <button id="today" class="subtle">今天</button>
+          </div>
+        </section>
+        <section class="panel planner">
+          <div class="row">
+            <h2><i data-icon="list"></i><span id="plan-title">今日规划</span></h2>
+            <a class="subtle" href="index.html#today-events">打开规划<i data-icon="arrow"></i></a>
+          </div>
+          <div id="preview"></div>
+          <p class="empty" id="original" hidden>预览和原站的浏览器数据分开保存。<a href="https://a2motivationsarmy-source.github.io/Agent.md/" target="_blank" rel="noopener noreferrer">访问原站 ↗</a></p>
+        </section>
+      </aside>
+    </div>
+    <footer><i data-icon="lock"></i>记录仅保存在当前浏览器中，清除网站数据前请先导出。</footer>
+  </main>
+
+  <dialog id="plan-dialog">
+    <div class="row">
+      <h2><i data-icon="link"></i>关联规划</h2>
+      <button data-close aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <p id="plan-date"></p>
+    <div id="choices"></div>
+    <div class="row">
+      <a class="subtle" href="index.html">打开个人规划<i data-icon="arrow"></i></a>
+      <button id="insert" class="primary">写入日记</button>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog">
+    <form id="settings-form">
+      <div class="row">
+        <h2><i data-icon="bell"></i>每日提醒</h2>
+        <button type="button" data-close aria-label="关闭"><i data-icon="close"></i></button>
+      </div>
+      <label class="row">开启站内提醒<input id="enabled" type="checkbox"></label>
+      <label class="row">提醒时间（本地时间）<input type="time" required id="alarm"></label>
+      <p>到点后，如果今天还没保存记录，打开此页就会看到提醒。关闭网页后想收到提醒，可以把下方的文件导入系统日历。</p>
+      <div class="row">
+        <button type="button" id="ics" class="subtle"><i data-icon="download"></i>下载日历提醒</button>
+        <button class="primary">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
