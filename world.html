@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060c16">
+  <title>世界地图 · 橘猫冒险</title>
+  <link rel="icon" href="assets/cat.png">
+  <link rel="stylesheet" href="atlas/atlas.css">
+  <link rel="modulepreload" href="atlas/three.module.js">
+  <script type="module" src="atlas/atlas.js"></script>
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="18" cy="18" r="14"/><path d="M18 0v7m0 22v7M0 18h7m22 0h7"/>
+        <path d="m10 26 5-11L26 10l-5 11z" fill="currentColor"/>
+        <path d="M16 16 12 24 20 20z" fill="#07111f" stroke="none"/>
+      </svg>
+      <h1>世界地图</h1><span>WORLD ATLAS</span>
+    </div>
+    <nav>
+      <button id="passport"><i data-icon="passport"></i>旅行护照 <span id="count">0 / 9</span></button>
+      <button id="about" class="square" title="操作与数据来源" aria-label="操作与数据来源"><i data-icon="info"></i></button>
+      <a class="exit" href="life.html"><i data-icon="left"></i>返回冒险</a>
+    </nav>
+  </header>
+  <noscript>请启用 JavaScript 以浏览交互式世界地图。</noscript>
+  <main>
+    <div id="explorer">
+      <div id="surface" tabindex="0" role="region" aria-label="三维地球。拖动旋转，滚轮或双指缩放。也可用方向键及加减键。">
+        <div id="fallback" hidden></div>
+        <canvas id="render" aria-hidden="true"></canvas>
+        <div id="pins"></div>
+        <div id="loading" role="status">正在加载地球…</div>
+      </div>
+      <div id="camera-tools">
+        <button class="square" id="reset" aria-label="恢复初始视角" title="恢复初始视角"><i data-icon="target"></i></button>
+        <div>
+          <button class="square" id="closer" aria-label="放大" title="放大"><i data-icon="plus"></i></button>
+          <button class="square" id="farther" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button>
+        </div>
+      </div>
+      <p class="hint"><i data-icon="drag"></i>拖动旋转 <span></span> 滚轮或双指缩放</p>
+      <article id="place" aria-live="polite">
+        <div class="hero">
+          <img id="cover" alt="">
+          <span id="tag"></span>
+          <span id="visited" hidden><i data-icon="check"></i>已到访</span>
+        </div>
+        <div class="copy">
+          <span class="country"><i data-icon="pin"></i><span id="area"></span></span>
+          <h2 id="name"></h2>
+          <p id="english" lang="en"></p>
+          <p id="story"></p>
+          <p id="coords" class="mono"></p>
+          <button id="enter" class="primary"><i data-icon="mountain"></i><span>进入 3D 地形</span><i data-icon="right"></i></button>
+        </div>
+      </article>
+    </div>
+    <section id="collection" aria-label="探索目的地">
+      <div class="rail">
+        <h2>探索目的地</h2>
+        <button id="shuffle"><i data-icon="shuffle"></i>随机一站</button>
+        <div class="arrows">
+          <button class="square" id="prev" title="上一组" aria-label="上一组"><i data-icon="left"></i></button>
+          <button class="square" id="next" title="下一组" aria-label="下一组"><i data-icon="right"></i></button>
+        </div>
+      </div>
+      <div id="cards"></div>
+    </section>
+  </main>
+  <section id="in-place" aria-label="地形浏览" hidden>
+    <div class="land-top">
+      <button id="back"><i data-icon="left"></i>世界地图</button>
+      <div class="lighting">
+        <button id="day"><i data-icon="sun"></i>日照</button>
+        <button id="dusk"><i data-icon="dusk"></i>黄昏</button>
+      </div>
+    </div>
+    <div class="land-bottom">
+      <div class="caption">
+        <p id="geo" class="mono"></p>
+        <h2 id="title"></h2>
+        <p id="source"></p>
+      </div>
+      <div class="actions">
+        <button id="orbit" aria-pressed="false"><i data-icon="orbit"></i><span>环绕</span></button>
+        <button id="photo"><i data-icon="camera"></i>明信片</button>
+        <button id="stamp" class="primary"><i data-icon="stamp"></i><span>收集印章</span></button>
+      </div>
+    </div>
+  </section>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="book">
+    <div class="row"><h2>旅行护照</h2><button class="square" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p id="summary"></p>
+    <div id="stamps"></div>
+    <p>每站首次盖章可得 10 金币，回到冒险页自动入账。护照仅保存在当前浏览器。</p>
+  </dialog>
+  <dialog id="manual">
+    <div class="row"><h2>探索指南</h2><button class="square" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p>拖动地球，点击标记或下方的景点。进入地形后，横向拖动环绕，纵向拖动改变俯仰。滚轮和双指控制远近。键盘可用方向键、加减键和 Esc。</p>
+    <p>在喜欢的角度下载明信片，或把一枚印章收进护照。每枚新印章可为橘猫骑士带回 10 金币。</p>
+    <h3>地形与影像</h3>
+    <p>地球基于 NASA Blue Marble。每站使用真实高程网格，地表颜色、天空、雪线、植被和水面由程序模拟。地形经过重采样，画面不代表实时天气，也不用于导航。</p>
+    <p>高程来自 Mapzen、swisstopo 和 Copernicus DEM。由 Three.js 渲染。<a href="atlas/CREDITS.txt" target="_blank" rel="noopener">查看完整署名与许可 ↗</a></p>
+  </dialog>
+</body>
+</html>

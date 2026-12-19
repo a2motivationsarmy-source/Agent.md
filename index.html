@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>个人规划工作台</title>
+  <link rel="icon" href="assets/sprout.png">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f1f3ed; color: #192b23; font: 16px/1.55 system-ui, sans-serif; }
@@ -224,21 +225,37 @@
       #tasks:empty { margin-top: 0; }
     }
   </style>
+  <link rel="stylesheet" href="pixel.css">
+  <link rel="stylesheet" href="planner.css">
+  <script src="scenery.js" defer></script>
 </head>
 <body>
   <main>
+    <div class="planner-nav">
+      <a href="life.html"><img src="assets/sprout.png" alt="">日常小站</a>
+      <button type="button" id="skin">切换主题</button>
+    </div>
     <header>
+      <select id="scene" aria-label="切换像素风景" title="切换像素风景">
+        <option value="auto">随时间</option>
+        <option value="day">白昼</option>
+        <option value="sunset">黄昏</option>
+        <option value="night">夜晚</option>
+      </select>
       <time id="date"></time>
       <h1>个人规划工作台</h1>
       <div class="background-controls">
+        <a class="entry" href="life.html">去冒险 <span aria-hidden="true">→</span></a>
+        <a class="entry map-link" href="world.html"><img src="assets/world.svg" alt="" width="22">世界地图</a>
         <a class="entry" href="#today-events">今日事件 <span aria-hidden="true">↓</span></a>
         <button id="background-motion" type="button" aria-pressed="false">背景动效</button>
       </div>
     </header>
     <div class="grid">
       <section id="today-events" aria-labelledby="focus">
-        <h2 id="focus">今日事件</h2>
+        <h2 id="focus"><i data-sprite="list" aria-hidden="true"></i>今日事件</h2>
         <p id="progress" aria-live="polite"></p>
+        <a class="quest-link" href="life.html"><img src="assets/coin.png" alt="">每天完成首件计划，回冒险页领 15 金币</a>
         <p id="task-startup" role="status">任务功能尚未启动。如果这行提示一直存在，请下载 HTML 并在支持 JavaScript 的浏览器中打开。</p>
         <form id="task-form" novalidate>
           <label for="task">今天最值得完成的事</label>
@@ -299,7 +316,8 @@
         </details>
       </section>
       <section aria-labelledby="review">
-        <h2 id="review">今日复盘</h2>
+        <h2 id="review"><i data-sprite="edit" aria-hidden="true"></i>今日复盘</h2>
+        <a class="quest-link" href="life.html"><img src="assets/coin.png" alt="">每天保存复盘，回冒险页领 20 金币</a>
         <form id="review-form">
           <label for="reflection">今天推进了什么？明天的第一步是什么？</label>
           <textarea id="reflection" rows="6"></textarea>
@@ -311,6 +329,20 @@
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
+    function setSkin(pixel) {
+      document.documentElement.classList.toggle('pixel-mode', pixel);
+      document.querySelector('header').classList.toggle('scene', pixel);
+      $('skin').textContent = pixel ? '切换鱼娘主题' : '切换像素主题';
+      $('scene').hidden = !pixel;
+    }
+    let usePixels = true;
+    try { usePixels = localStorage.getItem('planning-workbench:theme') !== 'fish'; } catch {}
+    setSkin(usePixels);
+    $('skin').onclick = () => {
+      usePixels = !usePixels;
+      setSkin(usePixels);
+      try { localStorage.setItem('planning-workbench:theme', usePixels ? 'pixel' : 'fish'); } catch {}
+    };
     const day = new Date();
     const dateParts = [day.getFullYear(), day.getMonth() + 1, day.getDate()];
     const dayId = dateParts.map((part) => String(part).padStart(2, '0')).join('-');
